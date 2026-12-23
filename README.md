@@ -1,10 +1,6 @@
 # Trust Surface Ratchet
 
-A permission mode, redaction category, or other closed security list can change
-inside a routine edit while functional tests stay green. A pinned-list test
-makes a membership change fail against an explicit expectation. The coverage
-gate flags supported frozen exports that have no registered test or exemption;
-a person still decides whether the change is safe.
+Some security settings are lists: which permission modes exist, which fields get redacted. A routine edit can add an entry while every normal test still passes. This project pins each list in a test, so any change to it fails until someone updates the expected list on purpose.
 
 ## Quick start
 
@@ -19,6 +15,18 @@ See the [permission-mode example](examples/permission-modes/) and the canonical
 [practice](practice.md) for adoption steps, review questions, and stopping
 conditions.
 
+## See it catch a change
+
+Add `"admin"` to `PERMISSION_MODE_VALUES` in `examples/permission-modes/lib/permission-modes.mjs` and run `npm test`:
+
+```text
+AssertionError [ERR_ASSERTION]: PERMISSION_MODE_VALUES changed. If this change is intentional:
+  1. Update EXPECTED in examples/permission-modes/tests/permission-modes.test.mjs.
+  2. Update the threat-naming comment in examples/permission-modes/lib/permission-modes.mjs
+```
+
+Restore the file after you try this.
+
 ## What the gate checks
 
 Within configured .mjs source roots and supported syntax, the gate:
@@ -29,34 +37,18 @@ Within configured .mjs source roots and supported syntax, the gate:
 - checks that each registered export points to a readable test file naming
   the symbol and containing a deep-equality assertion.
 
-The default test-shape check can be satisfied by a comment. Optional
-`strictPins: true` additionally requires an import statement naming the symbol, matched as raw text,
-so a commented-out import also matches; it does not tie the assertion to the symbol. Both are heuristics: neither
-proves that a pin executes or covers the complete list. Run the real tests.
-See [gate configuration and syntax](gate/README.md).
+Run the real tests. See [gate configuration, syntax, and optional strictPins mode](gate/README.md#strict-pins).
 
 ## Limits
 
-- Evidence is first-party: the practice comes from the author's own private runtime and has no independent adoption data.
+This is a review aid. It makes list changes visible. A person still decides whether a change is safe. It is a reference pattern with a JavaScript example, tested in my own projects only.
 
-This is a review tripwire, not a runtime security boundary. It cannot establish
-that a classification is correct, an expected list is safe, a test is
-semantically complete, every relevant list is registered, or runtime behavior
-matches the recorded list. Maintainers can change or override the checks.
-Approving a bad expected list moves the tripwire in the wrong direction.
-
-The project is a reference pattern and JavaScript example. It does not claim
-external validation, a novel security primitive, or broad language coverage.
+Maintainers can change or override the checks. Approving a bad expected list moves the tripwire in the wrong direction.
 
 The [guide](guide/README.md) contains a case study, two diagrams, and a fixture.
 
 ## License and participation
 
-Code is [Apache-2.0](LICENSE); guide prose and diagrams are CC BY 4.0.
-See [NOTICE](NOTICE) and [guide/LICENSE](guide/LICENSE) for the license map.
+Code is [Apache-2.0](LICENSE); guide prose and diagrams are CC BY 4.0. See [NOTICE](NOTICE) and [guide/LICENSE](guide/LICENSE).
 
-See [Security](SECURITY.md) for vulnerability reporting and
-[Contributing](CONTRIBUTING.md) for checks and contribution guidance.
-
-Everything outside guide/ prose and diagrams, including root docs such as
-practice.md, is Apache-2.0.
+See [Security](SECURITY.md) for vulnerability reporting and [Contributing](CONTRIBUTING.md) for checks and contribution guidance.

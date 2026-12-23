@@ -36,9 +36,14 @@ contains an `assert.deepEqual(...)` or `assert.deepStrictEqual(...)` call.
 It also reports stale entries, duplicate categorization, duplicate export
 names, invalid paths, and unreadable or overlapping scan roots.
 
-Strict pin mode additionally requires an import statement naming the symbol,
-matched as raw text, so a commented-out import also matches; it does not tie
-the deep-equality assertion to the symbol. It remains a heuristic; run the real tests.
+## Strict pins
+
+The default test-shape check can be satisfied by a comment. Optional
+`strictPins: true` additionally requires an import statement naming the
+symbol, matched as raw text, so a commented-out import also matches. It
+does not tie the assertion to the symbol. Both checks are heuristics:
+neither proves that a pin executes or covers the complete list. Run the
+real tests.
 
 This is an **exhaustive-looking artifact check**, not semantic test
 analysis. The gate cannot judge the classification, expected values,
@@ -66,7 +71,8 @@ Only executing and reviewing the pinned-list test provides useful evidence.
 7. Run both the test suite and standalone gate in CI.
 8. After the default gate is working, optionally set `strictPins: true` in
    the gate configuration to require direct named imports in registered
-   pins. This is stronger but remains a non-executing heuristic.
+   pins. See [Strict pins](#strict-pins). This is stronger but remains a
+   non-executing heuristic.
 
 Example package scripts:
 
@@ -99,7 +105,7 @@ error, and returns status `1` when any violation exists.
 
 - It uses only Node.js built-ins.
 - It scans local files and makes no network calls.
-- Configuration is ordinary JavaScript intended to be vendored and
+- Configuration is ordinary JavaScript intended to be copied and
   reviewed with the repository.
 - It rejects ambiguous configuration rather than guessing.
 
@@ -120,5 +126,5 @@ error, and returns status `1` when any violation exists.
 
 The included tests exercise path handling and CLI behavior on supported
 Node.js versions. CI runs them on Linux and Windows because path
-containment, separators, and line endings are relevant to a vendored
+containment, separators, and line endings are relevant to a copied
 filesystem gate.
